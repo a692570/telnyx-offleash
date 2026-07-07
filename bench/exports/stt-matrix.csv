@@ -1,0 +1,5 @@
+engine,model,docs_interim,empirical_interim,barge_on,fragmentation,verdict
+"Google","(default)","yes","YES","interim","no","ONLY working interim engine; the measured floor"
+"Soniox","soniox/stt-rt-v4","yes (claimed)","NO (0)","final","severe (mid-word)","docs wrong; worst tested"
+"Deepgram","nova-3","not stated","NO (0)","final","pause-dependent","finals only; slower than Google"
+"Deepgram","flux","not stated","none observed","final","yes (native turn-detection)","barge works but finals-based; fragments turns"
