@@ -126,14 +126,15 @@ class TelnyxLLM:
 
     The streaming and tool-call accumulation logic is lifted verbatim from the
     voice-agent-lite OpenAI-compatible provider: the only single-vendor changes
-    are the base URL, the pinned model, and enable_thinking disabled for
-    real-time voice latency.
+    are the base URL, the pinned model, and enable_thinking disabled (by
+    default, via llm_disable_thinking) for real-time voice latency.
     """
 
     def __init__(self, settings: Settings) -> None:
         self.model = settings.llm_model
         self.temperature = settings.llm_temperature
         self.max_tokens = settings.llm_max_tokens
+        self.disable_thinking = settings.llm_disable_thinking
         self._client = AsyncOpenAI(
             api_key=settings.telnyx_api_key,
             base_url=settings.llm_base_url,
@@ -172,10 +173,13 @@ class TelnyxLLM:
             "messages": api_messages,
             "temperature": self.temperature,
             "stream": True,
-            # Telnyx extension: skip the model's internal reasoning step so the
-            # first token arrives fast enough for a live phone call.
-            "extra_body": {"enable_thinking": False},
         }
+        # Telnyx gateway extension (default true): skip the model's internal
+        # reasoning step so the first token arrives fast enough for a live call.
+        # Applies to any thinking-capable model Telnyx serves; disable via
+        # LLM_DISABLE_THINKING=false if a specific model rejects the flag.
+        if self.disable_thinking:
+            kwargs["extra_body"] = {"enable_thinking": False}
         if tools:
             kwargs["tools"] = tools
         else:

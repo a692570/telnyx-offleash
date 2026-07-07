@@ -76,12 +76,16 @@ class Settings(BaseSettings):
     # Telnyx API
     telnyx_api_base: str = "https://api.telnyx.com/v2"
 
-    # LLM inference (OpenAI-compatible). enable_thinking is disabled for
-    # real-time voice latency in the LLM wrapper.
+    # LLM inference (OpenAI-compatible). enable_thinking (a Telnyx gateway
+    # extension, default true) is disabled by default for real-time voice
+    # latency; toggle with llm_disable_thinking.
     llm_base_url: str = "https://api.telnyx.com/v2/ai"
     llm_model: str = "moonshotai/Kimi-K2.5"
     llm_temperature: float = 0.7
     llm_max_tokens: int = 200
+    # Send enable_thinking=false so the model skips its internal reasoning step
+    # for a faster first token. Set false if a specific model rejects the flag.
+    llm_disable_thinking: bool = True
 
     # STT (transcription_start). "Google" is the default for its interim
     # results, which let barge-in fire on the first partial transcript. The
