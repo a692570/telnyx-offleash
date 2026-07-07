@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "label": "run1",
+    "stt_engine": "Google",
+    "llm_model": "moonshotai/Kimi-K2.5",
+    "tts_voice": "Telnyx.NaturalHD.astra",
+    "from_number": "+15550100001",
+    "to_number": "+15550100002",
+    "stimulus": "Excuse me, sorry to interrupt, I have a quick question."
+  },
+  "files": [
+    "bench/data/run1.jsonl",
+    "bench/data/run2.jsonl",
+    "bench/data/run3.jsonl",
+    "bench/data/validation.jsonl",
+    "bench/data/validation2.jsonl"
+  ],
+  "trials_total": 74,
+  "trials_with_total": 34,
+  "metrics": {
+    "total_telnyx": {
+      "n": 34,
+      "min": 927.8390407562256,
+      "median": 1327.8659582138062,
+      "p95": 2236.4722728729243,
+      "p99": 2936.562623977663,
+      "max": 3236.917018890381
+    },
+    "onset_to_interim": {
+      "n": 34,
+      "min": 707.8781127929688,
+      "median": 1093.1063890457153,
+      "p95": 2091.4986014366145,
+      "p99": 2601.95824623108,
+      "max": 2776.911973953247
+    },
+    "interim_to_stop_issued": {
+      "n": 35,
+      "min": 0.608125003054738,
+      "median": 1.3845000066794455,
+      "p95": 2.0758294034749265,
+      "p99": 2.24900999921374,
+      "max": 2.2909999825060368
+    },
+    "stop_issued_to_ended": {
+      "n": 34,
+      "min": 69.2214589798823,
+      "median": 203.4861455031205,
+      "p95": 536.9011250004404,
+      "p99": 624.6906200161903,
+      "max": 655.6565000209957
+    },
+    "total_server": {
+      "n": 34,
+      "min": 891.2240830250084,
+      "median": 1299.5236249698792,
+      "p95": 2250.608185847522,
+      "p99": 2998.7267262104447,
+      "max": 3237.957874953281
+    }
+  }
+}

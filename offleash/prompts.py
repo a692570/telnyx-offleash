@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from offleash.tools import restaurant_tools
 
@@ -41,6 +42,9 @@ class AgentConfig:
 
     name: str = "Voice Agent"
     persona: str = "a helpful phone assistant"
+    # IANA timezone the agent reasons about dates/times in, so that "today" and
+    # "tomorrow" (e.g. for reservations) resolve against local time, not UTC.
+    timezone: str = "America/New_York"
     instructions: str = ""
     # Spoken first when the call connects, before the caller says anything.
     # Empty means the agent waits for the caller to speak first.
@@ -111,10 +115,16 @@ def build_system_prompt(
     # Dynamic context
     if context:
         context_parts: list[str] = []
-        now = datetime.now(tz=UTC)
-        # Include the date, not just the time: without it the model resolves
-        # relative dates like "tomorrow" against its training cutoff (K2.6 will
-        # invent an absolute date), landing reservations on the wrong day.
+        # Resolve the date/time in the agent's local timezone. The date matters:
+        # without it the model resolves relative dates like "tomorrow" against
+        # its training cutoff, landing reservations on the wrong day. In UTC it
+        # would still be off by a day in the evening for US callers, so use the
+        # configured local zone and fall back to UTC only on a bad zone.
+        try:
+            tz = ZoneInfo(config.timezone)
+        except (ZoneInfoNotFoundError, ValueError):
+            tz = UTC
+        now = datetime.now(tz=tz)
         context_parts.append(
             f"Current date and time: {now.strftime('%A, %B %d, %Y, %I:%M %p %Z')}"
         )
@@ -179,7 +189,7 @@ _NODES: dict[str, FlowNode] = {
     ),
 }
 
-# The captured prompt.txt instructions from the parity target (DISCOVERY 3.1).
+# The captured prompt.txt instructions from the reference restaurant demo.
 # build_system_prompt injects instructions only when no flow node is active, and
 # a node is always active here, so this matches the reference config verbatim
 # without changing runtime behavior; the same facts are enforced by the tools

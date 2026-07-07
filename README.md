@@ -4,6 +4,8 @@ A complete Telnyx voice agent. Every layer through Telnyx. No console, no leash.
 
 A complete real-time voice phone agent where every layer (transport, speech-to-text, text-to-speech, and LLM inference) runs through Telnyx, in about 1,600 lines of Python. One control plane, one API key, end to end. The speech and inference engines reachable through that one Telnyx API include both Telnyx-native and third-party models (see Pipeline options); "through Telnyx" means one integration surface and one bill, not that every model is Telnyx-built.
 
+Full write-up and analysis: [Voice agents are not pipelines. They are competing loops.](https://proofnorth.com/field-notes/voice-agents-are-competing-loops/)
+
 The line count is honest and checkable. 1,608 lines of code (non-blank, non-comment), 2,188 with blanks and comments, agent only. Run it yourself:
 
 ```
@@ -72,7 +74,7 @@ The files:
 
 This is what a voice agent built only on Telnyx's public primitives actually looks like, and the primitive surface sets the responsiveness floor.
 
-Telnyx speech-to-text (transcription_start) and text-to-speech (speak) are leg-bound Call Control commands, not stream-attachable: transcripts are delivered as webhooks and speech plays directly onto the call leg. There is no way to point Telnyx STT at a media stream. So a purely single-vendor agent interrupts via a transcript-triggered playback_stop, which sets a barge-in floor that is transcript-bound rather than frame-level. Measured over real PSTN calls, in this configuration (Google interim transcription triggering playback_stop), that floor is a median of 1.3 s, about 83% of which is the wait for the first STT interim; offleash's own contribution (decide to stop, issue playback_stop) is about 1 ms. The number is specific to this engine and configuration, not a universal Telnyx figure. The full method, conditions, N, and per-component median/p95/p99 are in [BENCHMARK.md](https://github.com/rmsdev0/telnyx-offleash/blob/bench/barge-in-latency/BENCHMARK.md) on the `bench/barge-in-latency` branch. To keep the floor as low as the primitives allow, this build uses the Google transcription engine for interim results and fires the interrupt on the first interim transcript while the agent is speaking, not on the final.
+Telnyx speech-to-text (transcription_start) and text-to-speech (speak) are leg-bound Call Control commands, not stream-attachable: transcripts are delivered as webhooks and speech plays directly onto the call leg. There is no way to point Telnyx STT at a media stream. So a purely single-vendor agent interrupts via a transcript-triggered playback_stop, which sets a barge-in floor that is transcript-bound rather than frame-level. Measured over real PSTN calls, in this configuration (Google interim transcription triggering playback_stop), that floor is a median of 1.3 s, about 82% of which is the wait for the first STT interim; offleash's own contribution (decide to stop, issue playback_stop) is about 1 ms. The number is specific to this engine and configuration, not a universal Telnyx figure. The full method, conditions, N, and per-component median/p95/p99 are in [BENCHMARK.md](https://github.com/rmsdev0/telnyx-offleash/blob/bench/barge-in-latency/BENCHMARK.md) on the `bench/barge-in-latency` branch. To keep the floor as low as the primitives allow, this build uses the Google transcription engine for interim results and fires the interrupt on the first interim transcript while the agent is speaking, not on the final.
 
 Frame-level barge-in requires running Telnyx Media Streaming for the audio path (bidirectional RTP) and detecting speech onset locally with a VAD, so the agent reacts to the sound of speech rather than waiting for a transcript. That is a different architecture, and it is its own repo: [telnyx-onset](https://github.com/rmsdev0/telnyx-onset), the media-stream sibling to this call-command build. offleash is the smaller, call-command implementation; onset is the media-stream implementation with frame-level interruption. Pick offleash for turn-based agents where the caller does not talk over the system, and onset when you need natural, interruption-heavy conversation.
 
@@ -157,34 +159,32 @@ These are the non-obvious Telnyx requirements this agent ran into in practice. E
 
 Each stage is env-swappable. The defaults below are chosen for this architecture (Option A: pure Call Control, transcript-triggered barge-in), not just for raw quality. The current Telnyx catalog is larger than what ships as default; the trade-offs that actually bite this design are called out per stage.
 
-### STT — transcription_start (default: Google / `en`)
+### STT - transcription_start (default: Google / `en`)
 
-Barge-in here fires on the first interim transcript, so the STT engine **must support `interim_results`**. Select an engine with `STT_ENGINE` and a specific model with `STT_MODEL` (blank uses the engine's default):
+Barge-in here fires on the first interim transcript, so it depends on the STT engine actually forwarding interim results through Call Control transcription webhooks. We measured which engines do, on this agent and harness:
 
-| `STT_ENGINE` | `STT_MODEL` | Interim? | Notes |
-| --- | --- | --- | --- |
-| `Google` (default) | _(blank)_ | yes | Default. Broad language coverage; legacy phone models. |
-| `Deepgram` | `nova-2`, `nova-3`, `flux` | yes | nova-3 is a clear accuracy upgrade; **flux** adds native turn detection. |
-| `AssemblyAI` | `assemblyai/universal-streaming` | yes | Modern streaming model. |
-| `Soniox` | `soniox/stt-rt-v4` | yes | Auto language detection. |
-| `Speechmatics` | `speechmatics/standard` | yes | Multilingual. |
-| `xAI` | `xai/grok-stt` | yes | |
-| `Telnyx` | `openai/whisper-large-v3-turbo`, `…/whisper-tiny` | **no** | In-house, cheaper/more accurate, but **no interim → barge-in degrades to final-transcript-only**. |
-| `Azure` | _(blank)_ | n/a | No model selection. |
+| Engine | Interims reaching the app | Notes |
+| --- | --- | --- |
+| Google (default) | Yes | Engine used in the published benchmark. |
+| Deepgram nova-3 | None observed | Finals only in our configuration. |
+| Soniox | None observed | Docs indicate interim support; none reached the app in our configuration. Finals showed mid-word fragmentation. |
+| Deepgram Flux | None observed | Finals only, with turn fragmentation. |
 
-The `STT_ENGINE` + `STT_MODEL` pairing is validated against this matrix at startup ([settings.py](offleash/settings.py)), so a bad combination fails fast instead of 422-ing on the first call. The agent only requests interim results from engines that emit them; a non-interim engine logs `stt.no_interim` and barge-in falls back to final transcripts. Setting `STT_ENGINE=Deepgram` + `STT_MODEL=flux` reaches **Deepgram Flux**, whose native turn detection (~260 ms end-of-turn, −100–300 ms speech-to-response) directly attacks the few-hundred-ms barge-in floor documented in [DISCOVERY.md](DISCOVERY.md). Flux's turn detection can be tuned with `STT_EOT_THRESHOLD` / `STT_EOT_TIMEOUT_MS` (range-validated, applied only for `Deepgram`+`flux`). One caveat remains: the agent still derives end-of-turn from the `is_final` flag, so fully consuming Flux's native EndOfTurn event would mean teaching [turn_manager.py](offleash/turn_manager.py) to key off Flux's turn signal instead — a separate follow-up.
+This table reports what reaches the application through Telnyx Call Control transcription webhooks in our configuration. It is not a claim about the engines themselves. These engines emit interim results when integrated directly; the finding is about what this call-control surface forwards.
 
-### LLM — Telnyx Inference, OpenAI-compatible (default: moonshotai/Kimi-K2.5)
+Select an engine with `STT_ENGINE` and a specific model with `STT_MODEL` (blank uses the engine's default). The pairing is validated against a known matrix at startup ([settings.py](offleash/settings.py)), so a bad combination fails fast instead of 422-ing on the first call. The agent only requests interim results from engines the matrix marks as interim-capable; when interims do not arrive, barge-in falls back to final transcripts. Deepgram Flux exposes native turn detection tunable with `STT_EOT_THRESHOLD` / `STT_EOT_TIMEOUT_MS` (range-validated, applied only for `Deepgram`+`flux`). Note that in our testing Flux did not forward interims through this surface, and the agent still derives end-of-turn from the `is_final` flag, so consuming Flux's native EndOfTurn event would mean teaching [turn_manager.py](offleash/turn_manager.py) to key off Flux's turn signal, a separate follow-up.
 
-Kimi-K2.5 (non-reasoning; `enable_thinking` is disabled in code for latency) is Telnyx's explicit real-time-voice recommendation — keep it unless you have a reason. Levers, via `LLM_MODEL`:
+### LLM - Telnyx Inference, OpenAI-compatible (default: moonshotai/Kimi-K2.5)
 
-- `moonshotai/Kimi-K2.6` — newer Moonshot model; a drop-in upgrade from the K2.5 default.
-- `MiniMaxAI/MiniMax-M2.7` — cheaper, still strong; pick this to optimize spend.
-- `zai-org/GLM-5.1-FP8` — highest intelligence, but heavier/slower; only worth the latency cost if a use case needs deep reasoning.
+Kimi-K2.5 (non-reasoning; `enable_thinking` is disabled in code for latency) is Telnyx's explicit real-time-voice recommendation - keep it unless you have a reason. Levers, via `LLM_MODEL`:
+
+- `moonshotai/Kimi-K2.6` - newer Moonshot model; a drop-in upgrade from the K2.5 default.
+- `MiniMaxAI/MiniMax-M2.7` - cheaper, still strong; pick this to optimize spend.
+- `zai-org/GLM-5.1-FP8` - highest intelligence, but heavier/slower; only worth the latency cost if a use case needs deep reasoning.
 
 Model IDs are the ones the account's `GET /v2/ai/models` actually returns; verify availability there if you pin a different one.
 
-### TTS — speak (default: Telnyx.NaturalHD.astra)
+### TTS - speak (default: Telnyx.NaturalHD.astra)
 
 | Voice (`TTS_VOICE`) | Tier | Notes |
 | --- | --- | --- |
@@ -193,7 +193,7 @@ Model IDs are the ones the account's `GET /v2/ai/models` actually returns; verif
 | `Telnyx.Ultra.<uuid>` | Telnyx-native | Most expressive; voices are UUID-identified. |
 | `ElevenLabs.*` / `AWS.Polly.*-Neural` / `Azure.*Neural` | third-party | Premium / neural passthrough voices. |
 
-All TTS options are pure env swaps — no code change. `speak` accepts the full locale (`TTS_LANGUAGE=en-US`), unlike transcription which wants the short code.
+All TTS options are pure env swaps - no code change. `speak` accepts the full locale (`TTS_LANGUAGE=en-US`), unlike transcription which wants the short code.
 
 ## Related
 

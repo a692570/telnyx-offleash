@@ -4,7 +4,7 @@ Telnyx delivers every call event (initiated, answered, transcription,
 speak.ended, hangup) as a signed JSON webhook. This module verifies the
 signature, routes each event to the agent that owns the call, and answers
 inbound calls. There is no media WebSocket: all audio happens through Call
-Control commands issued by the agent (see DISCOVERY.md, Option A).
+Control commands issued by the agent.
 """
 
 from __future__ import annotations

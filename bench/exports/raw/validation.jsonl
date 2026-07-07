@@ -1,0 +1,16 @@
+{"seq": 1, "event": "run_start", "trial": 0, "label": "validation", "target": 2, "from_number": "+15550100001", "to_number": "+15550100002", "stimulus": "Excuse me, sorry to interrupt, I have a quick question.", "stt_engine": "Google", "llm_model": "moonshotai/Kimi-K2.5", "tts_voice": "Telnyx.NaturalHD.astra", "t_wall": 1782009004.839555}
+{"seq": 2, "event": "dial", "trial": 0, "call": "v3:9u7pow4W7pt21YS9V7oDITHqpk5OwzpFp8sFl2JvHsVxIFm6ZNM-tA", "call_index": 0, "t_wall": 1782009005.856441}
+{"seq": 3, "event": "call.initiated", "trial": 0, "leg": "b", "call": "v3:VTQ34fvE5qDn23rBC6BRTzi8rLzcIZMiDqWNeRDasqZwMyK_3vLwDA", "occurred_at": "2026-06-21T02:30:05.844232Z", "t_recv": 334828.602980958, "t_wall": 1782009006.128248}
+{"seq": 4, "event": "call.initiated", "trial": 0, "leg": "a", "call": "v3:9u7pow4W7pt21YS9V7oDITHqpk5OwzpFp8sFl2JvHsVxIFm6ZNM-tA", "occurred_at": "2026-06-21T02:30:05.704216Z", "t_recv": 334828.683010666, "t_wall": 1782009006.2082791}
+{"seq": 5, "event": "call.answered", "trial": 0, "leg": "b", "call": "v3:VTQ34fvE5qDn23rBC6BRTzi8rLzcIZMiDqWNeRDasqZwMyK_3vLwDA", "occurred_at": "2026-06-21T02:30:06.324239Z", "t_recv": 334829.342287458, "t_wall": 1782009006.867562}
+{"seq": 6, "event": "call.answered", "trial": 0, "leg": "a", "call": "v3:9u7pow4W7pt21YS9V7oDITHqpk5OwzpFp8sFl2JvHsVxIFm6ZNM-tA", "occurred_at": "2026-06-21T02:30:06.404216Z", "t_recv": 334829.377857708, "t_wall": 1782009006.903132}
+{"seq": 7, "event": "call.speak.started", "trial": 0, "leg": "b", "call": "v3:VTQ34fvE5qDn23rBC6BRTzi8rLzcIZMiDqWNeRDasqZwMyK_3vLwDA", "occurred_at": "2026-06-21T02:30:07.864255Z", "t_recv": 334830.981956625, "t_wall": 1782009008.507246}
+{"seq": 8, "event": "fire", "trial": 1, "leg": "a", "call": "v3:9u7pow4W7pt21YS9V7oDITHqpk5OwzpFp8sFl2JvHsVxIFm6ZNM-tA", "t_mono": 334831.784770791, "t_wall": 1782009009.310069}
+{"seq": 9, "event": "call.speak.started", "trial": 1, "leg": "a", "call": "v3:9u7pow4W7pt21YS9V7oDITHqpk5OwzpFp8sFl2JvHsVxIFm6ZNM-tA", "occurred_at": "2026-06-21T02:30:10.204212Z", "t_recv": 334833.096922166, "t_wall": 1782009010.6222332}
+{"seq": 10, "event": "call.speak.ended", "trial": 1, "leg": "b", "call": "v3:VTQ34fvE5qDn23rBC6BRTzi8rLzcIZMiDqWNeRDasqZwMyK_3vLwDA", "occurred_at": "2026-06-21T02:30:11.264242Z", "t_recv": 334834.179463833, "t_wall": 1782009011.704784}
+{"seq": 11, "event": "trial_done", "trial": 1, "got_stop": true, "events_done": 1}
+{"seq": 12, "event": "call.speak.ended", "trial": 1, "leg": "a", "call": "v3:9u7pow4W7pt21YS9V7oDITHqpk5OwzpFp8sFl2JvHsVxIFm6ZNM-tA", "occurred_at": "2026-06-21T02:30:13.184224Z", "t_recv": 334836.155899583, "t_wall": 1782009013.681448}
+{"seq": 13, "event": "no_speak_started", "trial": 1, "call": "v3:9u7pow4W7pt21YS9V7oDITHqpk5OwzpFp8sFl2JvHsVxIFm6ZNM-tA"}
+{"seq": 14, "event": "call.hangup", "trial": 1, "leg": "b", "call": "v3:VTQ34fvE5qDn23rBC6BRTzi8rLzcIZMiDqWNeRDasqZwMyK_3vLwDA", "occurred_at": "2026-06-21T02:30:38.524235Z", "t_recv": 334861.292991041, "t_wall": 1782009038.823424}
+{"seq": 15, "event": "call.hangup", "trial": 1, "leg": "a", "call": "v3:9u7pow4W7pt21YS9V7oDITHqpk5OwzpFp8sFl2JvHsVxIFm6ZNM-tA", "occurred_at": "2026-06-21T02:30:38.464215Z", "t_recv": 334861.467261791, "t_wall": 1782009038.9977112}
+{"seq": 16, "event": "run_end", "trial": 1, "events_done": 1, "t_wall": 1782009042.822164}

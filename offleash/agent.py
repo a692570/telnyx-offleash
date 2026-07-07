@@ -1,7 +1,7 @@
 """Agent orchestration for a single Telnyx call.
 
 Lifted from the voice-agent-lite core, with the I/O boundary collapsed onto
-Telnyx call commands (Option A in DISCOVERY.md):
+Telnyx call commands:
 
 - Audio in: server.py turns call.transcription webhooks into STT events and
   pushes them onto this agent's queue. The run loop consumes that queue.

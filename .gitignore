@@ -1,5 +1,6 @@
 .env
 logs/
+bench/scripts/redact_map.json
 .venv/
 venv/
 __pycache__/
