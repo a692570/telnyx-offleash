@@ -156,23 +156,24 @@ timing is sound.
 
 ## Engine availability
 
-The headline uses Google STT because, in this Call Control configuration, **Google
-is the only engine that forwarded interim transcripts to the application**.
-Interim results are what let barge-in fire on the first partial transcript rather
-than waiting for a final, so they set the floor measured here. We tested the
-alternatives on the same agent and harness:
+The headline uses Google STT because, in this Call Control configuration, Google
+reliably forwarded interim transcripts to the application and was the engine used
+for the headline measurement. Interim results are what let barge-in fire on the
+first partial transcript rather than waiting for a final, so they set the floor
+measured here. Other engines showed inconsistent behavior across our tests:
 
-- Deepgram nova-3: no interims reached the app (finals only) in our configuration.
-- Soniox: the docs indicate interim support, but none reached the app in our
-  configuration; finals also showed mid-word fragmentation.
-- Deepgram Flux: no interims reached the app (finals only), with turn
+- Deepgram nova-3: zero interims reached the app in one test and twelve in
+  another.
+- Soniox: a single-test observation, unverified. The docs indicate interim
+  support, but none reached the app in that test; finals also showed mid-word
   fragmentation.
+- Deepgram Flux: a single-test observation, unverified. No interims reached the
+  app in that test (finals only), with turn fragmentation.
 
-The full engine matrix, and the framing that this is a property of what the
-Call Control transcription surface forwards (not of the engines themselves), is
-in the README. If a future engine forwards interims through Call Control, or if
-the collection moves to Media Streaming with a local VAD (the frame-level path),
-these numbers should be re-measured.
+No engine comparison is published pending proper re-test. See the README's STT
+section for engine configuration. If a future engine forwards interims through
+Call Control, or if the collection moves to Media Streaming with a local VAD (the
+frame-level path), these numbers should be re-measured.
 
 ## The frame-level contrast (the most valuable comparison)
 
