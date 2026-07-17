@@ -1,6 +1,6 @@
 # telnyx-offleash
 
-A complete Telnyx voice agent. Every layer through Telnyx. No console, no leash.
+A complete Telnyx voice agent. Every layer through Telnyx. No console.
 
 A complete real-time voice phone agent where every layer (transport, speech-to-text, text-to-speech, and LLM inference) runs through Telnyx, in about 1,600 lines of Python. One control plane, one API key, end to end. The speech and inference engines reachable through that one Telnyx API include both Telnyx-native and third-party models (see Pipeline options); "through Telnyx" means one integration surface and one bill, not that every model is Telnyx-built.
 
